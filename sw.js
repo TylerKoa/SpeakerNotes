@@ -1,6 +1,6 @@
 // Network-first service worker: always tries for the latest version,
 // falls back to the cached copy when you're offline.
-const CACHE = "speakernotes-v1";
+const CACHE = "speakernotes-v2";
 const CORE = ["./", "index.html", "notes.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => {

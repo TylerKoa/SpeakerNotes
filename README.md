@@ -1,6 +1,6 @@
 # SpeakerNotes
 
-A presenter view for **My Startup Journey — Tavora**: large, readable speaker notes with a per-slide countdown, built for phone and PC.
+A presenter view for **My Startup Journey — Play to Profession**: large, readable speaker notes with a per-slide countdown, built for phone and PC.
 
 **Open it:** https://tylerkoa.github.io/SpeakerNotes/
 
