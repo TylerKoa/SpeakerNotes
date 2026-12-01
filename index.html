@@ -101,6 +101,16 @@
   .notes p strong { color: var(--label); font-weight: 700; }
   .notes .gap { height: .6em; }
 
+  /* slide preview (toggle with the picture button or S) */
+  .icon-btn.on { color: var(--accent); background: var(--panel2); }
+  .thumb { display: block; width: min(100%, 230px); margin: 0 0 12px; padding: 0; border-radius: 10px; overflow: hidden;
+    border: 1px solid var(--line); background: var(--panel2); aspect-ratio: 16 / 9; cursor: zoom-in; }
+  .thumb img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .viewer { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.88); display: none; place-items: center;
+    padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); cursor: zoom-out; }
+  .viewer.open { display: grid; }
+  .viewer img { max-width: 100%; max-height: 100%; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+
   /* next + controls */
   .next { grid-area: next; margin: 0 12px; padding: 8px 4px; font-size: 14px; color: var(--dim);
     border-top: 1px solid var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
@@ -167,6 +177,7 @@
     .notes { border-left: 1px solid var(--line); padding: 40px 48px 80px; }
     .notes h2 { font-size: calc(var(--fs) * 2rem); }
     .notes p { font-size: calc(var(--fs) * 1.5rem); line-height: 1.55; }
+    .thumb { width: min(100%, 420px); margin-bottom: 20px; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; animation: none !important; }
@@ -179,6 +190,9 @@
     <h1 id="talkTitle">Speaker Notes</h1>
     <button class="icon-btn" id="fontDown" title="Smaller text (−)" aria-label="Smaller text"><span class="txt">A−</span></button>
     <button class="icon-btn" id="fontUp" title="Larger text (+)" aria-label="Larger text"><span class="txt">A+</span></button>
+    <button class="icon-btn" id="previewBtn" title="Show slide preview (S)" aria-label="Show slide preview" aria-pressed="false" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="13" rx="2"/><path d="M3 14.5l5-4.5 4 3.5 3-2.5 6 5"/><circle cx="15.5" cy="8.5" r="1.3"/><path d="M9 21h6"/></svg>
+    </button>
     <button class="icon-btn" id="themeBtn" title="Light / dark (T)" aria-label="Toggle light or dark">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
     </button>
@@ -231,12 +245,13 @@
     </div>
     <div class="list-items" id="listItems"></div>
     <div class="help">
-      <kbd>Space</kbd> start/pause · <kbd>←</kbd><kbd>→</kbd> or clicker to change slide · <kbd>+</kbd><kbd>−</kbd> text size · <kbd>R</kbd> reset<br>
+      <kbd>Space</kbd> start/pause · <kbd>←</kbd><kbd>→</kbd> or clicker to change slide · <kbd>+</kbd><kbd>−</kbd> text size · <kbd>R</kbd> reset · <kbd>S</kbd> slide preview<br>
       On phone: swipe the notes left/right to change slide.
     </div>
   </aside>
 </div>
 <div class="scrim" id="scrim"></div>
+<div class="viewer" id="viewer" role="dialog" aria-label="Slide preview"><img id="viewerImg" alt=""></div>
 <div class="toast" id="toast">Time's up for this slide</div>
 
 <script src="notes.js"></script>
@@ -250,7 +265,7 @@
   const KEY = "speakernotes:" + T.id;
 
   // ---------- state ----------
-  const fresh = () => ({ cur: 0, spent: S.map(() => 0), runningSince: null, font: 1, theme: "dark" });
+  const fresh = () => ({ cur: 0, spent: S.map(() => 0), runningSince: null, font: 1, theme: "dark", preview: false });
   let st = fresh();
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || "null");
@@ -307,8 +322,18 @@
   function renderSlide() {
     const s = S[st.cur];
     const lines = s.notes.split("\n").map((l) => (l.trim() === "" ? '<div class="gap"></div>' : "<p>" + md(l) + "</p>"));
-    $("notesInner").innerHTML = "<h2><small>Slide " + (st.cur + 1) + " · " + fmt(s.duration) + "</small>" + esc(s.title) + "</h2>" + lines.join("");
+    const thumb = st.preview && s.image
+      ? '<button class="thumb" id="thumb" aria-label="Enlarge slide preview"><img src="' + esc(s.image) + '" alt="Slide ' + (st.cur + 1) + ' preview"></button>'
+      : "";
+    $("notesInner").innerHTML = thumb + "<h2><small>Slide " + (st.cur + 1) + " · " + fmt(s.duration) + "</small>" + esc(s.title) + "</h2>" + lines.join("");
     $("notes").scrollTop = 0;
+    if (thumb) {
+      const tb = $("thumb");
+      tb.firstChild.onerror = () => tb.remove();
+      tb.onclick = () => openViewer(s.image);
+      const nx = S[st.cur + 1];
+      if (nx && nx.image) new Image().src = nx.image; // preload the next slide
+    }
     $("slideNo").textContent = st.cur + 1;
     $("moveAt").textContent = fmt(starts[st.cur] + s.duration);
     const nx = S[st.cur + 1];
@@ -395,7 +420,7 @@
   }
   function reset() {
     if (!confirm("Reset the timer and go back to slide 1?")) return;
-    const keep = { font: st.font, theme: st.theme };
+    const keep = { font: st.font, theme: st.theme, preview: st.preview };
     st = Object.assign(fresh(), keep); alerted.clear(); lastPlayState = null;
     save(); renderSlide(); tick();
   }
@@ -407,6 +432,20 @@
     st.theme = t; document.documentElement.dataset.theme = t;
     document.querySelector('meta[name="theme-color"]').content = t === "light" ? "#f5f3ee" : "#0e1014"; save();
   }
+  const hasImages = S.some((s) => s.image);
+  function setPreview(on) {
+    st.preview = !!on && hasImages;
+    const b = $("previewBtn");
+    b.hidden = !hasImages;
+    b.classList.toggle("on", st.preview);
+    b.setAttribute("aria-pressed", st.preview);
+    b.title = (st.preview ? "Hide" : "Show") + " slide preview (S)";
+    save(); renderSlide();
+  }
+  const openViewer = (src) => { $("viewerImg").src = src; $("viewer").classList.add("open"); };
+  const closeViewer = () => $("viewer").classList.remove("open");
+  $("viewer").onclick = closeViewer;
+
   const openList = () => { $("list").classList.add("open"); $("scrim").classList.add("open"); };
   const closeList = () => { $("list").classList.remove("open"); $("scrim").classList.remove("open"); };
 
@@ -416,6 +455,7 @@
   $("resetBtn").onclick = reset;
   $("fontUp").onclick = () => setFont(st.font + 0.1);
   $("fontDown").onclick = () => setFont(st.font - 0.1);
+  $("previewBtn").onclick = () => setPreview(!st.preview);
   $("themeBtn").onclick = () => setTheme(st.theme === "light" ? "dark" : "light");
   $("listBtn").onclick = openList;
   $("listClose").onclick = closeList;
@@ -432,7 +472,8 @@
     else if (k === "r" || k === "R") reset();
     else if (k === "t" || k === "T") setTheme(st.theme === "light" ? "dark" : "light");
     else if (k === "l" || k === "L") ($("list").classList.contains("open") ? closeList() : openList());
-    else if (k === "Escape") closeList();
+    else if (k === "s" || k === "S") setPreview(!st.preview);
+    else if (k === "Escape") { closeList(); closeViewer(); }
     else if (k === "Home") go(0);
     else if (k === "End") go(N - 1);
   });
@@ -461,7 +502,7 @@
 
   // ---------- go ----------
   setFont(st.font); setTheme(st.theme || "dark");
-  renderSlide(); tick();
+  setPreview(st.preview); tick();
   setInterval(tick, 200);
 
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {

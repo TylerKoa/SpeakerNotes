@@ -1,6 +1,7 @@
 // Speaker notes data. Edit this file to change the talk.
 // duration is in seconds. Use **double asterisks** for bold.
 // A blank line adds a little space between sections.
+// image is an optional picture of the slide, shown when the slide preview is turned on.
 window.TALK = {
   id: "play-to-profession-startup-journey",
   title: "My Startup Journey — Play to Profession",
@@ -8,6 +9,7 @@ window.TALK = {
     {
       title: "Falling in Love with the Problem",
       duration: 30,
+      image: "slides/slide-01.jpg",
       notes: `**Initial spark:** I hated the tedious process of submitting resumes, uploading transcripts, and going through interviews. I wanted people to **prove their skills by playing** instead.
 **The problem:** Applying to jobs is a **chore**. You submit resume after resume and upload transcripts, and none of it shows what you can actually do. A friend put it this way, "How am I supposed to try out new careers, when the barrier to entry is either a portfolio of work or years of experience?"
 **Play to Profession:** A free browser truck sim where your **verified driving score** gets you noticed by trucking companies that are hiring.
@@ -16,6 +18,7 @@ window.TALK = {
     {
       title: "My Theory of Value",
       duration: 45,
+      image: "slides/slide-02.jpg",
       notes: `**Target customer:** Gamers **18 to 25** who play driving sims, and trucking companies that need drivers.
 **Core problem:** Trying a new career is **costly and slow**, and a resume can't show real skill.
 **Subproblems:** Interviews make it hard to show what you can do, employers spend a lot of time hiring, and there's no low stakes way to try trucking.
@@ -26,6 +29,7 @@ window.TALK = {
     {
       title: "My Lean Canvas",
       duration: 45,
+      image: "slides/slide-03.jpg",
       notes: `**Original canvas (Sept 25):** Customers were unemployed gamers and employers like Walmart, UPS and mining companies. Revenue was a **success fee** the employer pays for each hire. Channels were Steam, content creators and ads.
 **What changed:** Scope went from trucks and mining to **trucking only**. The channel went from Steam to a **free browser game**. I added **CDL prep** because testers asked for it.
 **Validated:** People believe sims can build real skills.
@@ -35,6 +39,7 @@ window.TALK = {
     {
       title: "Customer Discovery",
       duration: 60,
+      image: "slides/slide-04.jpg",
       notes: `**Interviews:** **10 people**, through Startup Ignition, Discord calls, a survey, and a truck sim modder with contacts in the trucking industry. I also did 2 practice interviews and reached out to 5 trucking schools and creators, but didn't get an interview from any of them.
 **Patterns:** Three things kept coming up. Trucking looks like an **unhealthy lifestyle**. People **won't pay** to train for a job they aren't committed to. And sims **can build real skills**.
 **Frustrations with alternatives:** Job hunting is discouraging. People send tons of applications, hear nothing back, and feel undervalued.
@@ -44,6 +49,7 @@ window.TALK = {
     {
       title: "Prototype and Testing",
       duration: 60,
+      image: "slides/slide-05.jpg",
       notes: `**Version 1:** Just parking challenges. I was so focused on making it better that I never took a screenshot.
 **Version 2:** Live at trucksim-career.onrender.com with CDL prep, parking, city, highway and mountain routes, weather, three difficulties, leaderboards and accounts.
 **User testing:** I ran playtests in class and over Discord, with people sharing their screens so I could watch them play. **13 unique visitors** tried it.
@@ -54,6 +60,7 @@ window.TALK = {
     {
       title: "Does Anyone Want It?",
       duration: 45,
+      image: "slides/slide-06.jpg",
       notes: `**Evidence so far:** Over half the people I talked to were open to using a sim to explore a career, but most said they **wouldn't pay** for training. On the employer side, **Schneider and Swift** already put hiring ads inside American Truck Simulator, so companies are already looking for drivers in games.
 **Experiment 1, player survey:** Post in sim game Discords. Success is **50%** of players with 100+ hours saying they would seriously consider the real job.
 **Experiment 2, landing page:** A waitlist for drivers who want to be found by employers. Success is **100 sign ups**.
@@ -63,6 +70,7 @@ window.TALK = {
     {
       title: "Building My Brand",
       duration: 30,
+      image: "slides/slide-07.jpg",
       notes: `**Name:** **Play to Profession**
 **Tagline:** Game your way to real world careers.
 **Website:** playtoprofession.com and play2profession.com are both available.
@@ -73,6 +81,7 @@ window.TALK = {
     {
       title: "My Competitive Moat",
       duration: 30,
+      image: "slides/slide-08.jpg",
       notes: `**Patent:** A **provisional application planned for December 2026** on how we verify driver scores, so employers can trust them.
 **Trademark:** Play to Profession in **Class 41** for the game and **Class 35** for recruiting.
 **Copyright:** Covers the code, art and sound automatically.
@@ -82,6 +91,7 @@ window.TALK = {
     {
       title: "What I Learned",
       duration: 30,
+      image: "slides/slide-09.jpg",
       notes: `**Three insights:** **Compliments aren't evidence.** My mom took my confidence from a 4 to a 7, and one honest interview took it back to 4. **Players don't read.** **Founder fit matters.**
 **Biggest mistake:** I picked an industry I'm not passionate about. I don't enjoy trucking, and that made building it less fun.
 **Starting over:** I'd pick a problem in an industry I care about, and run the free survey before building anything.
@@ -91,6 +101,7 @@ window.TALK = {
     {
       title: "Pivot",
       duration: 45,
+      image: "slides/slide-10.jpg",
       notes: `**Decision — Pivot:** Same problem, new customer.
 **What changes:** From truck drivers to **3D artists**, from a truck sim to an **arcade shooter**, and from employer hiring fees to a **community made marketplace**.
 **Evidence:** People liked the game, but nobody wanted the trucking job or would pay to train. I also don't enjoy trucking. I'm a games student and 3D artist, so I'm a much **better founder fit** there.
